@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.vscode/
+*.pem
+*.key
+private_keys/
+uploads/
+instance/
+.pytest_cache/
