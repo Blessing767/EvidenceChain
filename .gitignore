@@ -11,3 +11,8 @@ private_keys/
 uploads/
 instance/
 .pytest_cache/
+
+# EvidenceChain runtime data
+evidencechain/data/
+*.sqlite3
+*.db
