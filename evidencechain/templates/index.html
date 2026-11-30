@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>EvidenceChain | Digital Forensics</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script defer
+            src="{{ url_for('static', filename='js/app.js') }}">
+    </script>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="brand">
+        <div class="logo">EC</div>
+        <div>
+            <h1>EvidenceChain</h1>
+            <p>Digital Forensics &amp; Chain of Custody</p>
+        </div>
+    </div>
+
+    <div id="account" hidden>
+        <span id="username-display"></span>
+        <button id="logout-button"
+                class="secondary">Log out</button>
+    </div>
+</header>
+
+<div id="notification" role="status" hidden></div>
+
+<main>
+
+    <!-- Login screen -->
+
+    <section id="login-screen" class="login-card">
+
+        <div class="eyebrow">AUTHORIZED ACCESS ONLY</div>
+
+        <h2>Investigator login</h2>
+
+        <p>Sign in to access the digital evidence ledger.</p>
+
+        <form id="login-form">
+
+            <label for="login-username">Username</label>
+
+            <input id="login-username"
+                   name="username"
+                   autocomplete="username"
+                   required>
+
+            <label for="login-password">Password</label>
+
+            <input id="login-password"
+                   name="password"
+                   type="password"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="submit">Sign in</button>
+
+        </form>
+
+        <p class="small">
+            Educational blockchain forensic prototype
+        </p>
+
+    </section>
+
+    <!-- Main application -->
+
+    <div id="workspace" hidden>
+
+        <nav class="navigation">
+            <button data-page="dashboard"
+                    class="active">Overview</button>
+            <button data-page="register">Register</button>
+            <button data-page="transfer">Transfer</button>
+            <button data-page="verify">Verify</button>
+            <button data-page="history">History</button>
+            <button data-page="blockchain">Blockchain</button>
+        </nav>
+
+        <!-- Dashboard -->
+
+        <section id="dashboard" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow">EVIDENCE MONITORING</div>
+                    <h2>Investigation overview</h2>
+                    <p>Monitor evidence integrity and custody.</p>
+                </div>
+
+                <button id="refresh-button"
+                        class="secondary">Refresh</button>
+            </div>
+
+            <div class="metrics">
+
+                <article class="metric">
+                    <span>Evidence records</span>
+                    <strong id="evidence-count">0</strong>
+                </article>
+
+                <article class="metric">
+                    <span>Blockchain blocks</span>
+                    <strong id="block-count">0</strong>
+                </article>
+
+                <article class="metric">
+                    <span>Investigators</span>
+                    <strong id="investigator-count">0</strong>
+                </article>
+
+                <article class="metric">
+                    <span>Ledger integrity</span>
+                    <strong id="chain-status">Unknown</strong>
+                </article>
+
+            </div>
+
+            <article class="panel">
+
+                <h3>Evidence inventory</h3>
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Evidence ID</th>
+                                <th>Filename</th>
+                                <th>Current custodian</th>
+                                <th>SHA-256 fingerprint</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="evidence-table"></tbody>
+                    </table>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- Register evidence -->
+
+        <section id="register" class="page" hidden>
+
+            <div class="eyebrow">EVIDENCE INTAKE</div>
+
+            <h2>Register digital evidence</h2>
+
+            <p>Create a signed, timestamped evidence record.</p>
+
+            <article class="panel">
+
+                <form id="register-form">
+
+                    <label>Evidence ID
+                        <input name="evidence_id"
+                               placeholder="EV-001"
+                               maxlength="50"
+                               required>
+                    </label>
+
+                    <label>Select evidence file
+                        <input name="file"
+                               type="file"
+                               required>
+                    </label>
+
+                    <p class="small">
+                        Maximum file size: 10 MB.
+                        Only the hash and metadata are retained
+                        in the blockchain ledger.
+                    </p>
+
+                    <label>Confirm investigator password
+                        <input name="password"
+                               type="password"
+                               required>
+                    </label>
+
+                    <button type="submit">
+                        Register and sign evidence
+                    </button>
+
+                </form>
+
+            </article>
+
+        </section>
+
+        <!-- Transfer custody -->
+
+        <section id="transfer" class="page" hidden>
+
+            <div class="eyebrow">CHAIN OF CUSTODY</div>
+
+            <h2>Transfer evidence custody</h2>
+
+            <p>Only the current custodian can authorize a transfer.</p>
+
+            <article class="panel">
+
+                <form id="transfer-form">
+
+                    <label>Evidence ID
+                        <input name="evidence_id"
+                               placeholder="EV-001"
+                               required>
+                    </label>
+
+                    <label>Receiving investigator
+                        <select id="recipient"
+                                name="recipient"
+                                required>
+                        </select>
+                    </label>
+
+                    <label>Confirm investigator password
+                        <input name="password"
+                               type="password"
+                               required>
+                    </label>
+
+                    <button type="submit">
+                        Authorize custody transfer
+                    </button>
+
+                </form>
+
+            </article>
+
+        </section>
+
+        <!-- Verify evidence -->
+
+        <section id="verify" class="page" hidden>
+
+            <div class="eyebrow">INTEGRITY ANALYSIS</div>
+
+            <h2>Verify digital evidence</h2>
+
+            <p>Compare a file against its original blockchain hash.</p>
+
+            <article class="panel">
+
+                <form id="verify-form">
+
+                    <label>Evidence ID
+                        <input name="evidence_id"
+                               placeholder="EV-001"
+                               required>
+                    </label>
+
+                    <label>Select file for verification
+                        <input name="file"
+                               type="file"
+                               required>
+                    </label>
+
+                    <button type="submit">
+                        Verify file integrity
+                    </button>
+
+                </form>
+
+            </article>
+
+            <article id="verification-result"
+                     class="panel" hidden>
+
+                <h3 id="verification-status"></h3>
+
+                <label>Original SHA-256 hash</label>
+                <pre id="original-hash"></pre>
+
+                <label>Submitted SHA-256 hash</label>
+                <pre id="submitted-hash"></pre>
+
+            </article>
+
+        </section>
+
+        <!-- Evidence history -->
+
+        <section id="history" class="page" hidden>
+
+            <div class="eyebrow">AUDIT TRAIL</div>
+
+            <h2>Evidence custody history</h2>
+
+            <p>Inspect the chronological history of an evidence item.</p>
+
+            <article class="panel">
+
+                <form id="history-form">
+
+                    <label>Evidence ID
+                        <input name="evidence_id"
+                               placeholder="EV-001"
+                               required>
+                    </label>
+
+                    <button type="submit">View history</button>
+
+                </form>
+
+            </article>
+
+            <div id="history-results"></div>
+
+        </section>
+
+        <!-- Blockchain explorer -->
+
+        <section id="blockchain" class="page" hidden>
+
+            <div class="eyebrow">DISTRIBUTED LEDGER</div>
+
+            <h2>Blockchain explorer</h2>
+
+            <p>Inspect block hashes, timestamps and signed records.</p>
+
+            <button id="load-chain-button"
+                    class="secondary">Refresh blockchain</button>
+
+            <div id="blockchain-results"></div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    EvidenceChain &bull; Educational Digital Forensics Prototype
+    <br>
+    SHA-256 &bull; RSA-2048 &bull; RSA-PSS &bull; Proof of Work
+</footer>
+
+</body>
+</html>
