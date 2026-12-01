@@ -81,6 +81,7 @@
         <nav class="navigation">
             <button data-page="dashboard"
                     class="active">Overview</button>
+            <button data-page="network">Network</button>
             <button data-page="register">Register</button>
             <button data-page="transfer">Transfer</button>
             <button data-page="verify">Verify</button>
@@ -337,6 +338,64 @@
                     class="secondary">Refresh blockchain</button>
 
             <div id="blockchain-results"></div>
+
+        </section>
+                    <!-- Network synchronization -->
+
+        <section id="network" class="page" hidden>
+
+            <div class="eyebrow">
+                BLOCKCHAIN NETWORK
+            </div>
+
+            <h2>Node synchronization</h2>
+
+            <p>
+                Connect to local demonstration peers
+                and synchronize validated blockchain records.
+            </p>
+
+            <article class="panel">
+
+                <h3>Register peer node</h3>
+
+                <form id="peer-form">
+
+                    <label>Peer address
+                        <input name="address"
+                               placeholder="http://127.0.0.1:5002"
+                               required>
+                    </label>
+
+                    <button type="submit">
+                        Register peer
+                    </button>
+
+                </form>
+
+            </article>
+
+            <article class="panel">
+
+                <h3>Network status</h3>
+
+                <pre id="network-status"></pre>
+
+                <button id="sync-button">
+                    Synchronize blockchain
+                </button>
+
+            </article>
+
+            <article class="panel">
+
+                <h3>Synchronization results</h3>
+
+                <pre id="sync-results">
+No synchronization performed yet.
+                </pre>
+
+            </article>
 
         </section>
 

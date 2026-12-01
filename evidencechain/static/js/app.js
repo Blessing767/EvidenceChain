@@ -120,6 +120,11 @@ function showPage(name) {
             error => notify(error.message, false)
         );
     }
+    if (name === "network") {
+        loadNetwork().catch(
+            error => notify(error.message, false)
+        );
+    }
 }
 
 
@@ -467,7 +472,66 @@ document.querySelectorAll("[data-page]").forEach(button => {
     });
 });
 
+async function loadNetwork() {
 
+    const data = await api("/api/network");
+
+    $("network-status").textContent =
+        JSON.stringify(data, null, 2);
+}
+
+
+bindForm("peer-form", async form => {
+
+    const data = Object.fromEntries(
+        new FormData(form)
+    );
+
+    const result = await postJSON(
+        "/api/network/register",
+        data
+    );
+
+    await loadNetwork();
+
+    form.reset();
+
+    notify(result.message);
+});
+
+
+$("sync-button").addEventListener("click", async () => {
+
+    const button = $("sync-button");
+
+    button.disabled = true;
+
+    try {
+
+        const result = await postJSON(
+            "/api/network/synchronize",
+            {}
+        );
+
+        $("sync-results").textContent =
+            JSON.stringify(result, null, 2);
+
+        await loadNetwork();
+
+        notify(
+            "Synchronization request completed. Review the results.",
+            true
+        );
+
+    } catch (error) {
+
+        notify(error.message, false);
+
+    } finally {
+
+        button.disabled = false;
+    }
+});
 initialize().catch(
     error => notify(error.message, false)
 );

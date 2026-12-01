@@ -22,6 +22,7 @@ from flask import (
 from .identity import IdentityStore
 from .storage import BlockchainStorage
 from .evidence import EvidenceService
+from .network import NetworkManager
 
 
 def create_app(data_directory=None):
@@ -55,6 +56,9 @@ def create_app(data_directory=None):
 
     service = EvidenceService(
         blockchain, storage, identities
+    )
+    network = NetworkManager(
+        blockchain, storage
     )
 
     def login_required(function):
@@ -258,16 +262,94 @@ def create_app(data_directory=None):
         with service.lock:
 
             return jsonify(blockchain.to_dict())
+    @app.get("/chain")
+    def peer_chain():
+
+        with service.lock:
+            return jsonify(blockchain.to_dict())
+
+    @app.get("/api/network")
+    @login_required
+    def network_status():
+
+        with service.lock:
+
+            return jsonify({
+                "peers": sorted(network.peers),
+                "length": len(blockchain.chain),
+                "valid": blockchain.is_chain_valid()
+            })
+
+    @app.post("/api/network/register")
+    @login_required
+    def register_peer():
+
+        data = request.get_json(silent=True) or {}
+
+        address = data.get("address", "")
+
+        if address not in (
+            "http://127.0.0.1:5002",
+            "http://127.0.0.1:5003"
+        ):
+            raise ValueError(
+                "Only approved demonstration ports are allowed."
+            )
+
+        if address == request.host_url.rstrip("/"):
+            raise ValueError(
+                "A node cannot register itself."
+            )
+
+        with service.lock:
+
+            peer = network.register_peer(address)
+
+            return jsonify({
+                "message": "Peer registered successfully.",
+                "peer": peer
+            })
+
+    @app.post("/api/network/synchronize")
+    @login_required
+    def synchronize_network():
+
+        with service.lock:
+
+            result = network.synchronize()
+
+            return jsonify(result)
+
 
     return app
 
 
 if __name__ == "__main__":
 
-    app = create_app()
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="EvidenceChain local blockchain node"
+    )
+
+    parser.add_argument(
+        "--port",
+        type=int,
+        choices=[5002, 5003],
+        default=5002
+    )
+
+    parser.add_argument(
+        "--data-dir",
+        default=None
+    )
+
+    args = parser.parse_args()
+
+    app = create_app(args.data_dir)
 
     app.run(
         host="127.0.0.1",
-        port=5002,
+        port=args.port,
         debug=False
     )
