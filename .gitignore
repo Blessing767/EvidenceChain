@@ -16,3 +16,4 @@ instance/
 evidencechain/data/
 *.sqlite3
 *.db
+evidencechain/data_node_b/

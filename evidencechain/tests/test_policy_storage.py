@@ -5,6 +5,7 @@ persistent storage and investigator identities.
 
 import unittest
 import json
+import os
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -282,10 +283,10 @@ class TestIdentity(unittest.TestCase):
                 b"ENCRYPTED PRIVATE KEY",
                 key_path.read_bytes()
             )
-
-            self.assertEqual(
-                key_path.stat().st_mode & 0o777,
-                0o600
+            if os.name == "posix":
+                 self.assertEqual(
+                    key_path.stat().st_mode & 0o777,
+                     0o600
             )
 
             with self.assertRaises(ValueError):
